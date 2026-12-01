@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eugene-edutech-shell-v4-20261201';
+const CACHE_NAME = 'eugene-edutech-shell-v5-20261201';
 const APP_ROOT = '/smart-minds/';
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([APP_ROOT, APP_ROOT + 'index.html'])).then(() => self.skipWaiting()));
