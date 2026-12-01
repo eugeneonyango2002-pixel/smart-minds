@@ -1,15 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 190" role="img" aria-labelledby="title">
-<title id="title">Eugene EduTech by Eugene Media Graphix</title>
-<rect x="2" y="2" width="796" height="186" rx="15" fill="#07336B"/>
-<g transform="translate(34 24)">
-  <path d="M5 23 80 48 155 23v103c-26-17-50-23-75-7-25-16-49-10-75 7Z" fill="#fff"/>
-  <path d="M5 23 80 48v25C54 55 30 49 5 45Z" fill="#F58216"/>
-  <path d="M80 48 155 23v22c-25 4-49 10-75 28Z" fill="#fff"/>
-  <path d="M80 48v110" fill="none" stroke="#07336B" stroke-width="5"/>
-  <path d="M5 70c26 1 50 10 75 28v28c-25-16-49-22-75-18Z" fill="#fff"/>
-  <path d="M80 98c25-18 49-27 75-28v38c-26-4-50 2-75 18Z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="title desc">
+<title id="title">Eugene EduTech</title><desc id="desc">Eugene EduTech identity: a bold navy E integrated with a graduation cap and open book, gold orbit and digital pixels, with the Learn Manage Excel tagline.</desc>
+<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123f91"/><stop offset="1" stop-color="#061f59"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc928"/><stop offset="1" stop-color="#e69a00"/></linearGradient></defs>
+<g transform="translate(25 26)">
+ <path d="M66 80 250 18 434 80 250 143Z" fill="url(#navy)"/><path d="M112 91v48q138 73 276 0V91l-138 48Z" fill="#092b6c"/><path d="M250 64q-74 0-115 31v45q45-28 115-28t115 28V95q-41-31-115-31Z" fill="#123f91" stroke="#fff" stroke-width="5"/>
+ <path d="M112 92v83" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/><circle cx="112" cy="181" r="10" fill="#f5b400"/><path d="m112 191-13 43h26Z" fill="url(#gold)"/>
+ <path d="M160 160 360 160 315 208 205 208 205 247 328 247 284 292 205 292 205 330 360 330 314 374 116 374 116 206Z" fill="url(#navy)"/>
+ <path d="M112 340q69-39 138 18 69-57 138-18v40q-69-28-138 33-69-61-138-33Z" fill="#0a2e72"/>
+ <path d="M127 350q59-24 123 24v27q-61-39-123-22Z" fill="#fff"/><path d="M373 350q-59-24-123 24v27q61-39 123-22Z" fill="#fff"/><path d="M250 374v39" stroke="url(#gold)" stroke-width="5"/>
+ <path d="M65 228Q-8 292 37 347Q86 412 249 412" fill="none" stroke="url(#gold)" stroke-width="11" stroke-linecap="round"/>
+ <g fill="#0c3b86"><rect x="395" y="248" width="20" height="20" rx="2"/><rect x="426" y="218" width="18" height="18" rx="2"/><rect x="451" y="252" width="15" height="15" rx="2"/><rect x="407" y="285" width="15" height="15" rx="2"/></g><g fill="#f0ad00"><rect x="378" y="216" width="18" height="18" rx="2"/><rect x="444" y="291" width="18" height="18" rx="2"/></g>
 </g>
-<text x="222" y="91" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="57" font-weight="800" letter-spacing="1">EUGENE EDUTECH</text>
-<path d="M222 105H760" stroke="#fff" stroke-width="1.5" opacity=".9"/>
-<text x="224" y="151" fill="#FFD629" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="800">BY EUGENE MEDIA GRAPHIX</text>
+<path d="M510 48V366" stroke="#e8a500" stroke-width="5" stroke-linecap="round"/>
+<text x="565" y="176" font-family="Montserrat,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-5" fill="#082a68">Eugene</text>
+<text x="565" y="292" font-family="Montserrat,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-5"><tspan fill="#eda900">Edu</tspan><tspan fill="#082a68">Tech</tspan></text>
+<text x="570" y="345" font-family="Montserrat,Arial,sans-serif" font-size="36" font-style="italic" letter-spacing="1" fill="#12366f">Learn <tspan fill="#e8a500">•</tspan> Manage <tspan fill="#e8a500">•</tspan> Excel</text>
+<path d="M565 382Q820 350 1060 382" fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
 </svg>
