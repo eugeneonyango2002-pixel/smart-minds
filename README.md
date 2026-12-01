@@ -1,2 +1,2 @@
 # smart-minds
-Smart Minds Multi-School Management System.
+Eugene EduTech Multi-School Management System.
