@@ -1,7 +1,7 @@
 {
   "id": "/smart-minds/",
-  "name": "Smart Minds School Management System",
-  "short_name": "Smart Minds",
+  "name": "Eugene EduTech School Management System",
+  "short_name": "Eugene EduTech",
   "description": "School management system for learners, CBC/CBE assessments, attendance, fees, staff and reports.",
   "start_url": "/smart-minds/",
   "scope": "/smart-minds/",
