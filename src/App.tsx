@@ -19,6 +19,7 @@ import StaffAttendanceManager from './components/StaffAttendanceManager'
 import ParentManager from './components/ParentManager'
 import ParentPortal from './components/ParentPortal'
 import AnnouncementManager from './components/AnnouncementManager'
+import LandingPage from './components/LandingPage'
 
 const SUB_COUNTIES_BY_COUNTY: Record<string, string[]> = {
   "Uasin Gishu": [
@@ -442,6 +443,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [showLanding, setShowLanding] = useState(true)
   const [email, setEmail] = useState('')
   const [loginType, setLoginType] = useState<'staff' | 'parent'>('staff')
   const [parentEmail, setParentEmail] = useState('')
@@ -818,7 +820,10 @@ export default function App() {
   if (loading || (session && checkingAccount)) return <main className="setup">Loading Eugene EduTech…</main>
   if (session && parentAccount && (!admin || workspaceMode === 'parent')) return <ParentPortal account={parentAccount} onSignOut={() => void supabase.auth.signOut()} onSwitchToAdmin={admin ? () => setWorkspaceMode('admin') : undefined} />
 
-  if (!session) return <main className="auth">
+  if (!session) return showLanding
+    ? <LandingPage onLogin={() => { setMode('login'); setLoginType('staff'); setShowLanding(false); setError(''); setNotice('') }} onSignup={() => { setMode('signup'); setLoginType('staff'); setShowLanding(false); setError(''); setNotice('') }} />
+    : <main className="auth">
+    <button className="back-home" type="button" onClick={() => setShowLanding(true)}>← Back to Eugene EduTech homepage</button>
     <section className="hero"><div className="brand auth-brand"><img src="/smart-minds/smart-minds-logo.svg" alt="Eugene EduTech by Eugene Media Graphix" /></div><div><p className="kicker">ONE PLATFORM · MANY SCHOOLS</p><h1>Every school.<br /><em>One smarter</em> system.</h1><p>School administration, learning and communication together in one secure place.</p></div><small>Built for Kenya · Currency: KES</small></section>
     <section className="auth-side"><div className="auth-card"><div className="mobile-brand"><img src="/smart-minds/eugene-media-login-logo.svg" alt="Eugene EduTech by Eugene Media Graphix" /></div><p className="kicker">{mode === 'login' ? 'WELCOME BACK' : 'GET STARTED'}</p><h2>{mode === 'login' ? 'Sign in to your account' : 'Create your account'}</h2><p className="muted">Access your school workspace securely.</p>
       {mode === 'login' && <div className="login-type-switch"><button type="button" className={loginType === 'staff' ? 'selected' : ''} onClick={() => { setLoginType('staff'); setError('') }}>Staff login</button><button type="button" className={loginType === 'parent' ? 'selected' : ''} onClick={() => { setLoginType('parent'); setError('') }}>Parent login</button></div>}
