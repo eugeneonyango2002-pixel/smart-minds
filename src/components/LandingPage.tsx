@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, BookOpen, GraduationCap, Users, MessageCircle, BarChart3, Wallet, CalendarDays, ClipboardCheck, ShieldCheck, School, ChevronDown, Menu, X, Check } from 'lucide-react'
+import { ArrowRight, BookOpen, GraduationCap, Users, MessageCircle, BarChart3, Wallet, CalendarDays, ClipboardCheck, School, ChevronDown, Menu, X, Check } from 'lucide-react'
 import './LandingPage.css'
 
 type Props = { onLogin: () => void; onSignup: () => void }
