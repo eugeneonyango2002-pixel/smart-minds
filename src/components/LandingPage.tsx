@@ -53,13 +53,6 @@ export default function LandingPage({ onLogin, onSignup }: Props) {
           </div>
           <div className="public-trust-points"><span><Check /> CBC-focused</span><span><Check /> Role-based access</span><span><Check /> Kenya-ready</span></div>
         </div>
-        <div className="public-hero-visual real-dashboard-showcase">
-          <div className="real-dashboard-frame">
-            <div className="real-dashboard-caption"><span className="real-dashboard-dot"></span><b>Eugene EduTech</b><small>Live platform preview</small></div>
-            <img src="/smart-minds/platform-overview.webp" alt="Actual Eugene EduTech Super Admin platform overview showing school statistics and platform analytics" />
-          </div>
-          <div className="real-dashboard-note"><ShieldCheck /> Actual platform interface</div>
-        </div>
       </section>
 
       <section className="public-feature-strip" id="features">
