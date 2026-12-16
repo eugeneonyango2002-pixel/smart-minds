@@ -53,19 +53,12 @@ export default function LandingPage({ onLogin, onSignup }: Props) {
           </div>
           <div className="public-trust-points"><span><Check /> CBC-focused</span><span><Check /> Role-based access</span><span><Check /> Kenya-ready</span></div>
         </div>
-        <div className="public-hero-visual" aria-label="Illustrative Eugene EduTech dashboard preview">
-          <div className="preview-window">
-            <div className="preview-top"><span className="preview-mark">E</span><b>Eugene EduTech</b><span className="preview-status">School workspace</span></div>
-            <div className="preview-body">
-              <aside className="preview-sidebar"><i></i><i></i><i></i><i></i><i></i><i></i></aside>
-              <div className="preview-content">
-                <div className="preview-heading"><div><small>WELCOME TO YOUR SCHOOL</small><b>School overview</b></div><span>Academic year</span></div>
-                <div className="preview-stats"><div><GraduationCap /><small>Learners</small><b>Student records</b></div><div><Users /><small>Staff</small><b>Team access</b></div><div><Wallet /><small>Finance</small><b>Fee tracking</b></div></div>
-                <div className="preview-lower"><div className="preview-chart"><b>School activity</b><div className="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div className="preview-tasks"><b>Quick access</b><span>Attendance</span><span>Assessments</span><span>Reports</span></div></div>
-              </div>
-            </div>
+        <div className="public-hero-visual real-dashboard-showcase">
+          <div className="real-dashboard-frame">
+            <div className="real-dashboard-caption"><span className="real-dashboard-dot"></span><b>Eugene EduTech</b><small>Live platform preview</small></div>
+            <img src="/smart-minds/platform-overview.webp" alt="Actual Eugene EduTech Super Admin platform overview showing school statistics and platform analytics" />
           </div>
-          <div className="preview-note"><ShieldCheck /> Secure, organised school records</div>
+          <div className="real-dashboard-note"><ShieldCheck /> Actual platform interface</div>
         </div>
       </section>
 
