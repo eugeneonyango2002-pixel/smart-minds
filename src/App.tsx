@@ -408,10 +408,22 @@ const SUB_COUNTIES_BY_COUNTY: Record<string, string[]> = {
 }
 const KENYA_COUNTIES = Object.keys(SUB_COUNTIES_BY_COUNTY).sort((a, b) => a.localeCompare(b))
 
+const SUBSCRIPTION_PRICES: Record<'public' | 'private', Record<'Basic' | 'Standard' | 'Premium' | 'Super', number>> = {
+  public: { Basic: 10000, Standard: 15000, Premium: 20000, Super: 25000 },
+  private: { Basic: 18000, Standard: 24000, Premium: 30000, Super: 36000 },
+}
+const SUBSCRIPTION_PACKAGES = ['Basic', 'Standard', 'Premium', 'Super'] as const
+
 type School = {
   id: string
   name: string
   school_type: string
+  school_category?: 'public' | 'private' | null
+  subscription_package?: string | null
+  annual_subscription_kes?: number | null
+  payment_status?: string | null
+  payment_reference?: string | null
+  paid_at?: string | null
   status: string
   application_number: string
   applicant_name?: string | null
@@ -463,6 +475,9 @@ export default function App() {
   const navigate = (nextPage: typeof page) => { setPage(nextPage); setSidebarOpen(false) }
   const [schoolName, setSchoolName] = useState('')
   const [schoolType, setSchoolType] = useState('primary_secondary')
+  const [schoolCategory, setSchoolCategory] = useState<'public' | 'private'>('public')
+  const [subscriptionPackage, setSubscriptionPackage] = useState<typeof SUBSCRIPTION_PACKAGES[number]>('Basic')
+  const annualSubscription = SUBSCRIPTION_PRICES[schoolCategory][subscriptionPackage]
   const [applicant, setApplicant] = useState('')
   const [contact, setContact] = useState('')
   const [phone, setPhone] = useState('')
@@ -646,11 +661,13 @@ export default function App() {
       p_sub_county: subCounty,
       p_address: address,
       p_registration_number: registration,
+      p_school_category: schoolCategory,
+      p_subscription_package: subscriptionPackage,
     })
     if (error) setError(error.message)
     else {
       setNotice('Application submitted. Your reference number is ' + String(data))
-      setSchoolName(''); setApplicant(''); setContact(''); setPhone(''); setCounty(''); setSubCounty(''); setAddress(''); setRegistration('')
+      setSchoolName(''); setApplicant(''); setContact(''); setPhone(''); setCounty(''); setSubCounty(''); setAddress(''); setRegistration(''); setSchoolCategory('public'); setSubscriptionPackage('Basic')
       setPage('dashboard'); await loadSchools()
     }
   }
@@ -878,6 +895,25 @@ export default function App() {
       {error && <p className="alert error"><XCircle />{error}</p>}{notice && <p className="alert success"><CheckCircle2 />{notice}</p>}
       {page !== 'dashboard' && page !== 'apply' && !canAccess(page) ? <section className="panel"><h2>Access restricted</h2><p className="muted">Your assigned role ({role.replace(/_/g, ' ') || 'unassigned'}) does not have permission to open this module.</p><button className="secondary" onClick={() => navigate('dashboard')}>Return to dashboard</button></section> : page === 'profile' ? <section className="panel"><p className="kicker">SCHOOL SETTINGS</p><h2>School profile</h2><p className="muted">Update the information displayed for your school. Only your school's Headteacher and School Admin can save changes.</p>{!schools.some(s => s.id === staffAccount?.school_id) ? <p className="muted">Your school record is loading or your staff account is not linked to a school.</p> : <form className="school-form" onSubmit={saveMySchoolProfile}><label>School name *<input required value={profileDraft.name} onChange={e => setProfileDraft({ ...profileDraft, name: e.target.value })} /></label><label>School type *<select value={profileDraft.school_type} onChange={e => setProfileDraft({ ...profileDraft, school_type: e.target.value })}><option value="primary_secondary">Primary & Secondary</option><option value="primary">Primary</option><option value="secondary">Secondary</option></select></label><label>Applicant / contact person<input value={profileDraft.applicant_name} onChange={e => setProfileDraft({ ...profileDraft, applicant_name: e.target.value })} /></label><label>Contact email<input type="email" value={profileDraft.contact_email} onChange={e => setProfileDraft({ ...profileDraft, contact_email: e.target.value })} /></label><label>Phone number<input value={profileDraft.contact_phone} onChange={e => setProfileDraft({ ...profileDraft, contact_phone: e.target.value })} /></label><label>County *<select required value={profileDraft.county} onChange={e => setProfileDraft({ ...profileDraft, county: e.target.value, sub_county: '' })}><option value="">Select county</option>{KENYA_COUNTIES.map(name => <option key={name} value={name}>{name}</option>)}</select></label><label>Sub-county *<select required value={profileDraft.sub_county} onChange={e => setProfileDraft({ ...profileDraft, sub_county: e.target.value })} disabled={!profileDraft.county}><option value="">Select sub-county</option>{(SUB_COUNTIES_BY_COUNTY[profileDraft.county] || []).map(name => <option key={name} value={name}>{name}</option>)}</select></label><label>Registration number<input value={profileDraft.registration_number} onChange={e => setProfileDraft({ ...profileDraft, registration_number: e.target.value })} /></label><label className="wide">Physical address<textarea rows={3} value={profileDraft.address} onChange={e => setProfileDraft({ ...profileDraft, address: e.target.value })} /></label><button className="primary wide" type="submit" disabled={busy === 'profile'}>{busy === 'profile' ? 'Saving…' : 'Save school profile'} <ArrowRight /></button></form>}<div className="divider" /><h3>School branding</h3><p className="muted">Add your school motto and upload its logo (PNG, JPG or WebP, maximum 2 MB).</p><form className="school-form" onSubmit={saveMySchoolBranding}><label className="wide">School motto<input value={profileMotto} onChange={e => setProfileMotto(e.target.value)} placeholder="Enter your school motto" maxLength={180} /></label><label className="wide">School logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setProfileLogoFile(e.target.files?.[0] || null)} /></label>{profileLogoUrl && <div className="wide"><p className="muted">Current school logo</p><img src={profileLogoUrl} alt="Current school logo" style={{ maxWidth: 160, maxHeight: 160, objectFit: "contain", borderRadius: 8 }} /></div>}{profileLogoFile && <p className="muted wide">Selected: {profileLogoFile.name}</p>}<button className="primary wide" type="submit" disabled={busy === 'branding'}>{busy === 'branding' ? 'Saving branding…' : 'Save logo and motto'} <ArrowRight /></button></form></section> : page === 'academic' ? <AcademicManager schools={moduleSchools} /> : page === 'class-profiles' ? <ClassProfiles schools={moduleSchools} canManage={admin || ['school_admin', 'head_teacher', 'deputy_head_teacher'].includes(role)} /> : page === 'examinations' ? <ExaminationsManager schools={moduleSchools} canDelete={admin || role === 'head_teacher'} canPublish={admin || ['school_admin', 'head_teacher', 'deputy_head_teacher'].includes(role)} /> : page === 'timetable' ? <TimetableManager schools={moduleSchools} />  : page === 'students' ? <StudentManager schools={moduleSchools} canManage={admin || ['school_admin', 'head_teacher', 'secretary'].includes(role)} canDelete={admin || role === 'head_teacher'} /> : page === 'promotion' ? <StudentProgression schools={moduleSchools} /> : page === 'attendance' ? <AttendanceManager schools={moduleSchools} /> : page === 'fees' ? <FeesManager schools={moduleSchools} /> : page === 'fee-statements' ? <FeeStatements schools={moduleSchools} /> : page === 'fee-reports' ? <FeeReports schools={moduleSchools} /> : page === 'school-reports' ? <SchoolReports schools={moduleSchools} /> : page === 'staff' ? <><StaffManager schools={moduleSchools} canDelete={admin || role === 'head_teacher'} /><StaffAttendanceManager schools={moduleSchools} /></> : page === 'school-structure' ? <SchoolAdministration key={adminWorkspaceSchool?.id || staffAccount?.school_id || 'school-structure'} schools={moduleSchools} canManage={admin || ['school_admin', 'head_teacher'].includes(role)} /> : page === 'parents' ? <ParentManager schools={moduleSchools} /> : page === 'announcements' ? <AnnouncementManager schools={moduleSchools} /> : page === 'apply' ? <section className="panel"><p className="kicker">JOIN EUGENE EDUTECH</p><h2>Apply to register your school</h2><p className="muted">Applications are reviewed by the central Eugene EduTech administrator.</p>
         <form className="school-form" onSubmit={apply}>
+          <div className="wide panel" style={{ marginBottom: 8 }}>
+            <p className="kicker">ANNUAL SUBSCRIPTION · KENYA</p>
+            <h3 style={{ marginTop: 0 }}>Choose your school subscription</h3>
+            <p className="muted">Select whether your school is public or private, then choose a package. The quotation updates automatically.</p>
+            <label>School category *
+              <select required value={schoolCategory} onChange={e => setSchoolCategory(e.target.value as 'public' | 'private')}>
+                <option value="public">Public school</option><option value="private">Private school</option>
+              </select>
+            </label>
+            <div className="table-wrap" style={{ marginTop: 12 }}>
+              <table><thead><tr><th>Package</th><th>Annual subscription</th></tr></thead>
+                <tbody>{SUBSCRIPTION_PACKAGES.map(name => <tr key={name}><td><label style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="radio" name="subscription-package" value={name} checked={subscriptionPackage === name} onChange={() => setSubscriptionPackage(name)} />{name}</label></td><td><b>KES {SUBSCRIPTION_PRICES[schoolCategory][name].toLocaleString('en-KE')}</b></td></tr>)}</tbody>
+              </table>
+            </div>
+            <div className="welcome" style={{ marginTop: 14, padding: 14 }}>
+              <div><span className="muted">Your annual subscription quotation</span><h2 style={{ margin: '4px 0' }}>KES {annualSubscription.toLocaleString('en-KE')}</h2><span className="muted">{schoolCategory === 'public' ? 'Public' : 'Private'} school · {subscriptionPackage} package · billed annually</span></div>
+            </div>
+            <p className="muted" style={{ marginBottom: 0 }}>Submitting an application does not activate the school or confirm payment. Your application will be reviewed by Eugene EduTech administration.</p>
+          </div>
           <label>School name *<input required value={schoolName} onChange={e => setSchoolName(e.target.value)} /></label>
           <label>School type *<select value={schoolType} onChange={e => setSchoolType(e.target.value)}><option value="primary_secondary">Primary & Secondary</option><option value="primary">Primary</option><option value="secondary">Secondary</option></select></label>
           <label>Applicant full name *<input required value={applicant} onChange={e => setApplicant(e.target.value)} /></label>
@@ -919,7 +955,7 @@ export default function App() {
             <p className="muted" style={{ marginTop: 12 }}>Registration trend uses the latest six calendar months. County chart shows up to eight counties with the most registered schools.</p>
           </section>
           <section className="panel"><div className="panel-heading"><h2>School applications & administration</h2><span>{schools.length} records</span></div>
-            {schools.length === 0 ? <div className="empty"><Building2 /><h3>No applications yet</h3><p>New school applications will appear here for review.</p><button className="secondary" onClick={() => setPage('apply')}>Create a test application</button></div> : <div className="table-wrap"><table><thead><tr><th>School</th><th>Applicant</th><th>County</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead><tbody>{schools.map(s => <tr key={s.id}><td><b>{s.name}</b><small>{s.school_type}</small></td><td>{s.applicant_name || '—'}<small>{s.contact_email}</small></td><td>{s.county || '—'}</td><td><code>{s.application_number}</code></td><td><span className={'status ' + s.status}>{s.status}</span></td><td><div className="actions"><button disabled={busy === s.id} onClick={() => { setManagedSchool(s); setEditingSchool(false) }}>View</button>{s.status !== 'pending' && <button disabled={busy === s.id} onClick={() => startSchoolEdit(s)}>Edit</button>}{s.status === 'pending' ? <><button disabled={busy === s.id} onClick={() => void review(s.id, 'approve')}>Approve</button><button disabled={busy === s.id} onClick={() => void review(s.id, 'reject')}>Reject</button></> : s.status === 'approved' ? <button disabled={busy === s.id} onClick={() => void changeSchoolStatus(s, 'suspend')}>Suspend</button> : s.status === 'suspended' ? <button disabled={busy === s.id} onClick={() => void changeSchoolStatus(s, 'activate')}>Activate</button> : null}</div></td></tr>)}</tbody></table></div>}
+            {schools.length === 0 ? <div className="empty"><Building2 /><h3>No applications yet</h3><p>New school applications will appear here for review.</p><button className="secondary" onClick={() => setPage('apply')}>Create a test application</button></div> : <div className="table-wrap"><table><thead><tr><th>School</th><th>Type / package</th><th>Annual fee</th><th>Applicant</th><th>County</th><th>Reference</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody>{schools.map(s => <tr key={s.id}><td><b>{s.name}</b><small>{s.school_type}</small></td><td>{s.school_category ? s.school_category + ' · ' + (s.subscription_package || 'Package not set') : '—'}</td><td>{s.annual_subscription_kes ? 'KES ' + Number(s.annual_subscription_kes).toLocaleString('en-KE') : '—'}</td><td>{s.applicant_name || '—'}<small>{s.contact_email}</small></td><td>{s.county || '—'}</td><td><code>{s.application_number}</code></td><td><span className={'status ' + (s.payment_status || 'unpaid')}>{s.payment_status || 'unpaid'}</span></td><td><span className={'status ' + s.status}>{s.status}</span></td><td><div className="actions"><button disabled={busy === s.id} onClick={() => { setManagedSchool(s); setEditingSchool(false) }}>View</button>{s.status !== 'pending' && <button disabled={busy === s.id} onClick={() => startSchoolEdit(s)}>Edit</button>}{s.status === 'pending' ? <><button disabled={busy === s.id} onClick={() => void review(s.id, 'approve')}>Approve</button><button disabled={busy === s.id} onClick={() => void review(s.id, 'reject')}>Reject</button></> : s.status === 'approved' ? <button disabled={busy === s.id} onClick={() => void changeSchoolStatus(s, 'suspend')}>Suspend</button> : s.status === 'suspended' ? <button disabled={busy === s.id} onClick={() => void changeSchoolStatus(s, 'activate')}>Activate</button> : null}</div></td></tr>)}</tbody></table></div>}
             {managedSchool && <div className="panel" style={{ marginTop: 20 }}>
               <div className="panel-heading"><h2>{editingSchool ? 'Edit school details' : 'School details'}</h2><button className="secondary" onClick={() => { setManagedSchool(null); setEditingSchool(false) }}>Close</button></div>
               {editingSchool ? <form className="school-form" onSubmit={saveSchoolEdit}>
@@ -934,7 +970,7 @@ export default function App() {
                 <label className="wide">Physical address<textarea rows={3} value={schoolDraft.address} onChange={e => setSchoolDraft({ ...schoolDraft, address: e.target.value })} /></label>
                 <button className="primary wide" type="submit" disabled={busy === managedSchool.id}>{busy === managedSchool.id ? 'Saving…' : 'Save school details'}</button>
               </form> : <div className="school-details">
-                <p><b>School:</b> {managedSchool.name}</p><p><b>Type:</b> {managedSchool.school_type.replace(/_/g, ' ')}</p><p><b>Status:</b> {managedSchool.status}</p><p><b>Applicant:</b> {managedSchool.applicant_name || '—'}</p><p><b>Email:</b> {managedSchool.contact_email || '—'}</p><p><b>Phone:</b> {managedSchool.contact_phone || '—'}</p><p><b>County:</b> {managedSchool.county || '—'}</p><p><b>Sub-county:</b> {managedSchool.sub_county || '—'}</p><p><b>Registration:</b> {managedSchool.registration_number || '—'}</p><p><b>Address:</b> {managedSchool.address || '—'}</p><p><b>Application reference:</b> {managedSchool.application_number}</p>
+                <p><b>School:</b> {managedSchool.name}</p><p><b>Type:</b> {managedSchool.school_type.replace(/_/g, ' ')}</p><p><b>Category:</b> {managedSchool.school_category || '—'}</p><p><b>Subscription:</b> {managedSchool.subscription_package || '—'}</p><p><b>Annual fee:</b> {managedSchool.annual_subscription_kes ? 'KES ' + Number(managedSchool.annual_subscription_kes).toLocaleString('en-KE') : '—'}</p><p><b>Payment status:</b> {managedSchool.payment_status || 'unpaid'}</p><p><b>Status:</b> {managedSchool.status}</p><p><b>Applicant:</b> {managedSchool.applicant_name || '—'}</p><p><b>Email:</b> {managedSchool.contact_email || '—'}</p><p><b>Phone:</b> {managedSchool.contact_phone || '—'}</p><p><b>County:</b> {managedSchool.county || '—'}</p><p><b>Sub-county:</b> {managedSchool.sub_county || '—'}</p><p><b>Registration:</b> {managedSchool.registration_number || '—'}</p><p><b>Address:</b> {managedSchool.address || '—'}</p><p><b>Application reference:</b> {managedSchool.application_number}</p>
                 <button type="button" className="primary" onClick={() => { setAdminWorkspaceSchool(managedSchool); setManagedSchool(null); setEditingSchool(false); navigate("dashboard") }}>Open this school workspace <ArrowRight /></button>
                  {admin && <button type="button" className="danger" disabled={busy === managedSchool.id} onClick={() => void deleteManagedSchool()}>{busy === managedSchool.id ? 'Deleting school…' : 'Permanently delete school and all data'}</button>}
               </div>}
